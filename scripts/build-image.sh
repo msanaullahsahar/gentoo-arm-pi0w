@@ -33,7 +33,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'echo "ERROR at line $LINENO: $BASH_COMMAND" >&2' ERR
 [[ $EUID -eq 0 ]] || { echo 'Run as root (privileged container)' >&2; exit 1; }
-[[ "$IMAGE_SIZE_MB" =~ ^[0-9]+$ ]] && (( IMAGE_SIZE_MB >= 3072 && IMAGE_SIZE_MB <= 3700 )) || { echo 'IMAGE_SIZE_MB must be 3072-3700 MiB for 4GB SD compatibility' >&2; exit 1; }
+[[ "$IMAGE_SIZE_MB" =~ ^[0-9]+$ ]] && (( IMAGE_SIZE_MB >= 2048 )) || { echo 'IMAGE_SIZE_MB must be >= 2048' >&2; exit 1; }
 mkdir -p "$ROOT" "$WORK/downloads" "$WORK/portage-tmp"
 
 # Index entries contain timestamped directories. If the index is unavailable,
