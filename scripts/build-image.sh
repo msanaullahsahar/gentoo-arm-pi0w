@@ -166,7 +166,7 @@ PSK=YourPassword
 EOF
 if [[ -f "$ROOT/etc/inittab" ]]; then
   sed -i -E '/^[sf]0:.*agetty/s/^/#/' "$ROOT/etc/inittab"
-  printf '%s\n' 'f0:12345:respawn:/sbin/agetty -L 115200 ttyAMA0 vt100' >> "$ROOT/etc/inittab"
+  printf '%s\n' 'f0:12345:respawn:/sbin/agetty -L 115200 ttyS0 vt100' >> "$ROOT/etc/inittab"
 fi
 # Keep the final image small; the Portage build work is on the host.
 # Distfiles and generated binary packages are not needed for boot.
