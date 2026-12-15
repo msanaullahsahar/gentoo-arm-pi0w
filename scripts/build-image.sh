@@ -15,7 +15,7 @@ IMAGE="$OUT/Gentoo-PiZeroW-ARMv6-OpenRC.img"
 STAGE_BASE="${STAGE_BASE:-https://distfiles.gentoo.org/releases/arm/autobuilds}"
 STAGE_FALLBACK='20261209T233046Z/stage3-armv6j_hardfp-openrc-20261209T233046Z.tar.xz'
 STAGE_OVERRIDE="${STAGE_OVERRIDE:-}"
-IMAGE_SIZE_MB="${IMAGE_SIZE_MB:-3584}"
+IMAGE_SIZE_MB="${IMAGE_SIZE_MB:-6144}"
 cleanup() {
   rc=$?
   trap - EXIT
