@@ -31,7 +31,7 @@ mount --make-slave "$ROOT/run"
 chroot "$ROOT" /bin/bash -e -c '
   source /etc/profile
   emerge --verbose --quiet-build --buildpkg --oneshot \
-    net-wireless/wpa_supplicant net-wireless/iw net-misc/openssh
+    net-wireless/wpa_supplicant net-wireless/iw net-misc/openssh app-misc/neofetch
   command -v wpa_supplicant
   command -v wpa_passphrase
   command -v dhcpcd
