@@ -31,7 +31,7 @@ mount --make-slave "$ROOT/run"
 chroot "$ROOT" /bin/bash -e -c '
   source /etc/profile
   emerge --verbose --quiet-build --buildpkg --oneshot \
-    net-wireless/wpa_supplicant net-wireless/iw net-misc/openssh app-misc/neofetch
+    net-wireless/wpa_supplicant net-wireless/iw net-misc/openssh app-misc/neofetch net-misc/chrony sys-apps/lm-sensors sys-process/htop
   command -v wpa_supplicant
   command -v wpa_passphrase
   command -v dhcpcd
@@ -44,7 +44,7 @@ chroot "$ROOT" /bin/bash -e -c '
 # Enable essential OpenRC services
 echo "Enabling OpenRC networking and SSH services..."
 mkdir -p "$ROOT/etc/runlevels/default"
-for service in wpa_supplicant dhcpcd sshd; do
+for service in wpa_supplicant dhcpcd sshd chronyd; do
     if [ -x "$ROOT/etc/init.d/$service" ]; then
         ln -sfn "/etc/init.d/$service" "$ROOT/etc/runlevels/default/$service"
         echo "Enabled: $service"
