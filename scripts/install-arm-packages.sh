@@ -31,15 +31,26 @@ mount --make-slave "$ROOT/run"
 chroot "$ROOT" /bin/bash -e -c '
   source /etc/profile
   emerge --verbose --quiet-build --buildpkg --oneshot \
-    net-wireless/wpa_supplicant net-wireless/iw
+    net-wireless/wpa_supplicant net-wireless/iw net-misc/openssh
   command -v wpa_supplicant
   command -v wpa_passphrase
   command -v dhcpcd
 '
-# OpenRC's default runlevel is assembled at boot; enable the service now,
-# rather than trying to add it after boot runlevel dependency resolution.
-if [[ -x "$ROOT/etc/init.d/wpa_supplicant" ]]; then
-  mkdir -p "$ROOT/etc/runlevels/default"
-  ln -sfn /etc/init.d/wpa_supplicant "$ROOT/etc/runlevels/default/wpa_supplicant"
-fi
+# OpenRC's default runlevel is assembled at boot; enable the service now, rather than trying to add it after boot runlevel dependency resolution.
+#if [[ -x "$ROOT/etc/init.d/wpa_supplicant" ]]; then
+#  mkdir -p "$ROOT/etc/runlevels/default"
+#  ln -sfn /etc/init.d/wpa_supplicant "$ROOT/etc/runlevels/default/wpa_supplicant"
+#fi
+# Enable essential OpenRC services
+echo "Enabling OpenRC networking and SSH services..."
+mkdir -p "$ROOT/etc/runlevels/default"
+for service in wpa_supplicant dhcpcd sshd; do
+    if [ -x "$ROOT/etc/init.d/$service" ]; then
+        ln -sfn "/etc/init.d/$service" "$ROOT/etc/runlevels/default/$service"
+        echo "Enabled: $service"
+    else
+        echo "ERROR: OpenRC service missing: $service" >&2
+        exit 1
+    fi
+done
 # All mounts are released by build-image.sh, even on failure.
