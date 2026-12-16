@@ -5,16 +5,24 @@ set -Eeuo pipefail
 ROOT=${1:?root filesystem required}
 [[ -d "$ROOT/etc" ]] || { echo "Invalid root filesystem: $ROOT" >&2; exit 1; }
 
-mkdir -p "$ROOT/usr/local/sbin" "$ROOT/etc/init.d" \
-  "$ROOT/etc/runlevels/boot" "$ROOT/etc/runlevels/default" \
-  "$ROOT/etc/conf.d" "$ROOT/etc/wpa_supplicant"
+mkdir -p "$ROOT/usr/local/sbin" "$ROOT/etc/init.d" "$ROOT/etc/runlevels/boot" "$ROOT/etc/runlevels/default" "$ROOT/etc/conf.d" "$ROOT/etc/wpa_supplicant" "$ROOT/etc/conf.d"
 
-# Configure OpenRC on the TARGET filesystem, not on the build host.
-# This file must exist before OpenRC starts wpa_supplicant on first boot.
+# Enable SSH root login and password authentication
+mkdir -p "$ROOT/etc/ssh/sshd_config.d"
+cat > "$ROOT/etc/ssh/sshd_config.d/99-rpi-root-login.conf" <<'EOF'
+PermitRootLogin yes
+PasswordAuthentication yes
+EOF
+
+# Configure OpenRC on the TARGET filesystem, not on the build host. This file must exist before OpenRC starts wpa_supplicant on first boot.
 cat > "$ROOT/etc/conf.d/wpa_supplicant" <<'WPA_SERVICE_CONFIG'
 wpa_supplicant_args="-B -i wlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf"
 WPA_SERVICE_CONFIG
 chmod 0644 "$ROOT/etc/conf.d/wpa_supplicant"
+
+cat > "$ROOT/etc/conf.d/wpa_supplicant" <<'EOF'
+wpa_supplicant_args="-B -i wlan0 -c /etc/wpa_supplicant/wpa_supplicant.conf"
+EOF
 
 cat > "$ROOT/usr/local/sbin/rpi-firstboot" <<'FIRSTBOOT_SCRIPT'
 #!/bin/sh
