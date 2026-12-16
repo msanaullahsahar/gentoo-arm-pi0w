@@ -135,7 +135,7 @@ cp "$ROOT_DIR/config/config.txt" "$ROOT/boot/config.txt"
 printf '\nkernel=kernel.img\n' >> "$ROOT/boot/config.txt"
 mkdir -p "$ROOT/etc/portage"
 cp "$ROOT_DIR/config/make.conf" "$ROOT/etc/portage/make.conf"
-printf 'console=serial0,115200 console=tty1 root=PARTUUID=%s-02 rootfstype=ext4 rootwait fsck.repair=yes net.ifnames=0\n' "$DISK_ID" > "$ROOT/boot/cmdline.txt"
+printf 'console=serial0,115200 console=tty1 root=PARTUUID=%s-02 rootfstype=ext4 fsck.repair=yes rootwait modules-load=dwc2,g_ether net.ifnames=0\n' "$DISK_ID" > "$ROOT/boot/cmdline.txt"
 cat > "$ROOT/etc/fstab" <<EOF
 proc /proc proc defaults 0 0
 PARTUUID=${DISK_ID}-01 /boot vfat defaults 0 2
