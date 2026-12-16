@@ -16,7 +16,7 @@ WPA_ARGS
 chmod 0644 "$ROOT/etc/conf.d/wpa_supplicant"
 
 # Always create a valid, credential-free baseline WPA configuration.
-# First-boot provisioning will atomically replace it when /boot/wifi.conf exists.
+# First-boot provisioning will atomically replace it when /boot/wpa_supplicant.conf exists.
 # Do not overwrite an existing nonempty configuration when rebuilding a rootfs.
 if [[ ! -s "$ROOT/etc/wpa_supplicant/wpa_supplicant.conf" ]]; then
   cat > "$ROOT/etc/wpa_supplicant/wpa_supplicant.conf" <<'WPA_BASE'
@@ -88,42 +88,50 @@ if [ -s /boot/root-password.sha512 ]; then
     esac
 fi
 
-# An existing connection is preserved unless a new wifi.conf is supplied.
-[ -f /boot/wifi.conf ] || exit 0
-if ! command -v wpa_passphrase >/dev/null 2>&1; then
-    log 'ERROR: wpa_passphrase missing; retaining wifi.conf for retry'
+# A user may provide a complete WPA configuration on the FAT boot partition.
+# Repeating this on any subsequent boot replaces the saved configuration.
+SOURCE=/boot/wpa_supplicant.conf
+TARGET=/etc/wpa_supplicant/wpa_supplicant.conf
+[ -e "$SOURCE" ] || exit 0
+if [ ! -f "$SOURCE" ] || [ -L "$SOURCE" ] || [ ! -s "$SOURCE" ]; then
+    log 'ERROR: boot WPA configuration is missing, empty, or not a regular file'
     exit 0
 fi
-# Parse data, never source credentials as shell code.
-ssid=$(sed -n 's/^SSID=//p' /boot/wifi.conf | head -n 1)
-psk=$(sed -n 's/^PSK=//p' /boot/wifi.conf | head -n 1)
-if [ -z "$ssid" ] || [ "${#psk}" -lt 8 ] || [ "${#psk}" -gt 63 ]; then
-    log 'ERROR: SSID missing or WPA2 passphrase not 8-63 characters'
+
+# Sanity-check the supplied file before replacing a working configuration.
+# This is not a full wpa_supplicant syntax validator.
+if ! grep -Eq '^[[:space:]]*network[[:space:]]*=' "$SOURCE" ||
+   ! grep -Eq '^[[:space:]]*ssid[[:space:]]*=' "$SOURCE" ||
+   ! grep -Eq '^[[:space:]]*(psk|key_mgmt)[[:space:]]*=' "$SOURCE"; then
+    log 'ERROR: no usable network block, SSID, or authentication setting; keeping boot file'
     exit 0
 fi
+
 mkdir -p /etc/wpa_supplicant
 umask 077
-tmp=$(mktemp /etc/wpa_supplicant/.wpa_supplicant.conf.XXXXXX) || exit 1
-if printf '%s\n' "$psk" | wpa_passphrase "$ssid" > "$tmp"; then
-    # Remove the plaintext #psk comment and insert tested global settings.
-    sed -i '/^[[:space:]]*#psk=/d' "$tmp"
-    if [ -s "$tmp" ] && grep -q '^[[:space:]]*psk=' "$tmp"; then
-        sed -i '1i ctrl_interface=/var/run/wpa_supplicant\nupdate_config=1\ncountry=PK' "$tmp"
-        chmod 0600 "$tmp"
-        mv -f "$tmp" /etc/wpa_supplicant/wpa_supplicant.conf
-        if rm -f /boot/wifi.conf; then
-            log 'Wi-Fi configured; plaintext boot credentials removed'
-        else
-            log 'WARNING: unable to remove plaintext boot credentials'
-        fi
+TMP=$(mktemp /etc/wpa_supplicant/.wpa_supplicant.conf.XXXXXX) || exit 1
+if ! cp "$SOURCE" "$TMP"; then
+    rm -f "$TMP"
+    log 'ERROR: could not copy WPA configuration; retaining boot file'
+    exit 1
+fi
+chmod 0600 "$TMP"
+# Atomic replacement keeps the old configuration intact if copying fails.
+if mv -f "$TMP" "$TARGET"; then
+    if rm -f "$SOURCE"; then
+        log 'WPA configuration imported; boot copy deleted'
     else
-        rm -f "$tmp"
-        log 'ERROR: invalid generated WPA configuration; retaining wifi.conf'
+        log 'WARNING: imported WPA configuration but could not delete boot copy'
     fi
 else
-    rm -f "$tmp"
-    log 'ERROR: wpa_passphrase failed; retaining wifi.conf'
+    rm -f "$TMP"
+    log 'ERROR: WPA configuration replacement failed'
+    exit 1
 fi
+# This service runs before the default runlevel, where wpa_supplicant starts.
+# When changing networks on an already-running system, reboot after placing
+# the new file in /boot; the next boot imports it before WPA authentication.
+
 FIRSTBOOT
 chmod 0755 "$ROOT/usr/local/sbin/rpi-firstboot"
 
@@ -151,4 +159,4 @@ for svc in sshd dhcpcd wpa_supplicant; do
   fi
 done
 
-echo 'First-boot provisioning configured: SSH root/password, wlan0 WPA2, country PK.'
+echo 'First-boot provisioning configured: SSH root/password and WPA import from /boot/wpa_supplicant.conf.'
