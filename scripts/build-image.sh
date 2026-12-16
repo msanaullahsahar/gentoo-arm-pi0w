@@ -179,6 +179,19 @@ FREE_KB=$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')
 for p in boot/kernel.img boot/start.elf boot/cmdline.txt etc/fstab etc/init.d/rpi-firstboot; do
   [[ -e "$ROOT/$p" ]] || { echo "Missing $p" >&2; exit 1; }
 done
+echo "Verifying networking and SSH configuration..."
+# WPA configuration
+test -s "$ROOT/etc/wpa_supplicant/wpa_supplicant.conf"
+# OpenRC services
+for service in wpa_supplicant dhcpcd sshd; do
+    test -L "$ROOT/etc/runlevels/default/$service" || {
+        echo "ERROR: $service not enabled!"
+        exit 1
+    }
+done
+# SSH configuration
+test -f "$ROOT/etc/ssh/sshd_config.d/99-rpi-root-login.conf"
+echo "Networking and SSH configuration verified."
 sync
 for m in var/tmp/portage run dev/pts dev sys proc; do
   if mountpoint -q "$ROOT/$m"; then umount -R "$ROOT/$m"; fi
