@@ -47,5 +47,5 @@ jobs:
           gh release create "$TAG" output/*.img.xz output/SHA256SUMS \
             --target "$GITHUB_SHA" \
             --title "Gentoo Pi Zero W ARMv6 OpenRC build ${GITHUB_RUN_NUMBER}" \
-            --notes "Experimental Raspberry Pi Zero W image. 3584 MiB raw disk for 4 GB SD cards, ARMv6 OpenRC with QEMU-built wpa_supplicant and iw. Boot and onboard Wi-Fi require hardware validation." \
-            --prerelease
+            --notes "Raspberry Pi Zero W image. ARMv6 OpenRC with QEMU-built wpa_supplicant and iw. Boot and onboard Wi-Fi require hardware validation." \
+            --release
