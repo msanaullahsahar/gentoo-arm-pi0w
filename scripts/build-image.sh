@@ -160,9 +160,17 @@ NOTE: bare Stage 3 may lack wpa_supplicant and DHCP client; firmware alone
 cannot bring Wi-Fi online. Install those packages before relying on Wi-Fi.
 SSH is disabled by default.
 EOF
-cat > "$ROOT/boot/wifi.conf.example" <<'EOF'
-SSID=YourSSID
-PSK=YourPassword
+cat > "$ROOT/boot/root-password.sha512" <<'EOF'
+EOF
+cat > "$ROOT/boot/wpa_supplicant.conf" <<'EOF'
+ctrl_interface=/var/run/wpa_supplicant
+update_config=1
+country=PK
+
+network={
+    ssid="Your SSID"
+    psk="Your Password"
+}
 EOF
 if [[ -f "$ROOT/etc/inittab" ]]; then
   sed -i -E '/^[sf]0:.*agetty/s/^/#/' "$ROOT/etc/inittab"
