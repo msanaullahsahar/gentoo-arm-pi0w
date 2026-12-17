@@ -32,7 +32,7 @@ Raspberry Pi firmware is validated during the build, including the Broadcom 4343
 
 ## Prepare the SD card
 
-1. Download `Gentoo-PiZeroW-ARMv6-OpenRC.img.xz` and `SHA256SUMS` from the latest GitHub Actions artifact or prerelease.
+1. Download [`Gentoo-PiZeroW-ARMv6-OpenRC.img.xz`](https://github.com/msanaullahsahar/gentoo-arm-pi0w/releases/latest/download/Gentoo-PiZeroW-ARMv6-OpenRC.img.xz) and [`SHA256SUMS`](https://github.com/msanaullahsahar/gentoo-arm-pi0w/releases/latest/download/SHA256SUMS) from the [latest GitHub release](https://github.com/msanaullahsahar/gentoo-arm-pi0w/releases/latest).
 2. Verify the compressed image, if possible:
 
    ```sh
