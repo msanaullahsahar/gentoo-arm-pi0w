@@ -155,13 +155,12 @@ cat > "$ROOT/boot/SETUP.txt" <<'EOF'
 BEFORE FIRST BOOT: on a trusted Linux computer run 'openssl passwd -6'.
 Put the single-line $6$... hash into root-password.sha512 on the FAT partition.
 The OpenRC firstboot service applies it and deletes that file.
-Optional: copy wifi.conf.example to wifi.conf and enter SSID/PSK.
-NOTE: bare Stage 3 may lack wpa_supplicant and DHCP client; firmware alone
-cannot bring Wi-Fi online. Install those packages before relying on Wi-Fi.
-SSH is disabled by default.
+NOTE: SSH is enabled by default. Root user is allowed as well.
 EOF
+# Make password dummy file at /boot
 cat > "$ROOT/boot/root-password.sha512" <<'EOF'
 EOF
+# Make wpa_supplicant.conf dummy file at /boot
 cat > "$ROOT/boot/wpa_supplicant.conf" <<'EOF'
 ctrl_interface=/var/run/wpa_supplicant
 update_config=1
@@ -174,7 +173,7 @@ network={
 EOF
 if [[ -f "$ROOT/etc/inittab" ]]; then
   sed -i -E '/^[sf]0:.*agetty/s/^/#/' "$ROOT/etc/inittab"
-  printf '%s\n' 'f0:12345:respawn:/sbin/agetty -L 115200 ttyS0 vt100' >> "$ROOT/etc/inittab"
+  printf '%s\n' 'f0:12345:respawn:/sbin/agetty -L 115200 ttyAMA0 vt100' >> "$ROOT/etc/inittab"
 fi
 # Keep the final image small; the Portage build work is on the host.
 # Distfiles and generated binary packages are not needed for boot.
