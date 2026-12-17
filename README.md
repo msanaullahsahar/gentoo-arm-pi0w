@@ -207,7 +207,7 @@ The build script can be customized with environment variables:
 For example:
 
 ```sh
--docker run --rm --privileged --network host \
+docker run --rm --privileged --network host \
   -e IMAGE_SIZE_MB=8192 \
   -v "$PWD:/work" -w /work \
   gentoo-rpi-builder scripts/build-image.sh
